@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCRS | National Crime Research System (Sri Lanka)</title>
+    <style>
+        /* --- CSS VARIABLES & THEME CONFIGURATION --- */
+        :root {
+            /* Dark Mode (Default) */
+            --bg-body: #020b1c;
+            --bg-card: rgba(10, 25, 47, 0.7);
+            --bg-glass: rgba(16, 33, 62, 0.6);
+            --text-main: #e6f1ff;
+            --text-muted: #8892b0;
+            --accent-primary: #00d4ff; /* Cyan */
+            --accent-secondary: #3a7bd5; /* Royal Blue */
+            --accent-danger: #ff4d4d;
+            --accent-success: #00e676;
+            --accent-warning: #ffb142;
+            --border-color: rgba(0, 212, 255, 0.2);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f0f2f5;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --text-main: #1a202c;
+            --text-muted: #4a5568;
+            --accent-primary: #0077b6;
+            --accent-secondary: #0096c7;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* --- GLOBAL RESET & TYPOGRAPHY --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: var(--transition);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animated Background Mesh */
+        .bg-mesh {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(58, 123, 213, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 212, 255, 0.1), transparent 25%);
+            pointer-events: none;
+        }
+
+        a { text-decoration: none; color: inherit; cursor: pointer; }
+        ul { list-style: none; }
+
+        /* --- UTILITIES --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .flex { display: flex; align-items: center; }
+        .flex-between { justify-content: space-between; }
+        .grid { display: grid; gap: 20px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: 1px solid var(--accent-primary);
+            background: transparent;
+            color: var(--accent-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .btn:hover { background: rgba(0, 212, 255, 0.1); transform: translateY(-2px); }
+        .btn-primary { background: var(--accent-primary); color: #000; }
+        .btn-primary:hover { background: var(--accent-secondary); color: #fff; border-color: var(--accent-secondary); }
+        .btn-danger { border-color: var(--accent-danger); color: var(--accent-danger); }
+        .btn-danger:hover { background: rgba(255, 77, 77, 0.1); }
+
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(2, 11, 28, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; color: #fff; }
+        .logo span { color: var(--accent-primary); }
+
+        .nav-links { gap: 25px; display: none; }
+        .nav-links a { font-size: 0.95rem; color: var(--text-muted); transition: var(--transition); font-weight: 500; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-primary); }
+
+        .header-actions { gap: 15px; }
+        
+        /* Mobile Menu */
+        .mobile-toggle { display: block; font-size: 1.5rem; cursor: pointer; }
+        
+        @media(min-width: 768px) {
+            .nav-links { display: flex; }
+            .mobile-toggle { display: none; }
+        }
+
+        /* --- SECTIONS --- */
+        main { flex: 1; padding: 40px 0; position: relative; }
+        .section { display: none; animation: fadeIn 0.5s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2, h3 { color: var(--text-main); margin-bottom: 15px; }
+        h2 { border-left: 4px solid var(--accent-primary); padding-left: 15px; font-size: 1.8rem; }
+        
+        /* --- HOME PAGE --- */
+        .hero { text-align: center; padding: 60px 0; }
+        .hero h1 { font-size: 3rem; margin-bottom: 20px; background: linear-gradient(90deg, #fff, var(--accent-primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 40px; }
+        
+        .stat-card { text-align: center; padding: 30px; }
+        .stat-number { font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: 5px; }
+        .stat-label { color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- DATA EXPLORER --- */
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        select, input {
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color); color: var(--text-main);
+            border-radius: 6px; font-family: inherit;
+        }
+        
+        .data-table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--accent-primary); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; }
+        tr:hover td { background: rgba(255,255,255,0.03); }
+
+        /* --- DASHBOARD & CHARTS --- */
+        .chart-container { position: relative; height: 300px; width: 100%; margin-top: 20px; }
+        canvas { width: 100%; height: 100%; }
+
+        /* --- ADMIN DASHBOARD --- */
+        .admin-layout { display: grid; grid-template-columns: 250px 1fr; gap: 30px; min-height: 80vh; }
+        .sidebar { display: flex; flex-direction: column; gap: 10px; }
+        .sidebar-btn {
+            text-align: left; padding: 15px; background: rgba(255,255,255,0.05);
+            border: none; color: var(--text-muted); border-radius: 6px;
+            cursor: pointer; transition: var(--transition);
+        }
+        .sidebar-btn:hover, .sidebar-btn.active { background: var(--accent-primary); color: #000; }
+        
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; animation: fadeIn 0.3s; }
+
+        .log-item {
+            display: flex; justify-content: space-between; padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem;
+        }
+        .log-time { color: var(--accent-primary); font-family: monospace; }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            z-index: 2000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: var(--transition);
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal {
+            background: var(--bg-card); width: 90%; max-width: 450px;
+            padding: 30px; border-radius: 12px; border: 1px solid var(--accent-primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- TOAST --- */
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 3000; }
+        .toast {
+            background: var(--bg-card); border-left: 4px solid var(--accent-primary);
+            padding: 15px 25px; margin-top: 10px; border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: space-between;
+            animation: slideIn 0.3s forwards;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        /* --- FOOTER --- */
+        footer { border-top: 1px solid var(--border-color); padding: 30px 0; margin-top: auto; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="bg-mesh"></div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="container flex flex-between">
+            <div class="logo">NCRS <span>LK</span></div>
+            <nav>
+                <ul class="nav-links" id="main-nav">
+                    <li><a onclick="router.navigate('home')" class="active">Home</a></li>
+                    <li><a onclick="router.navigate('explorer')">Data Explorer</a></li>
+                    <li><a onclick="router.navigate('statistics')">Statistics</a></li>
+                    <li><a onclick="router.navigate('research')">Research Hub</a></li>
+                    <li><a onclick="router.navigate('reports')">Reports</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions flex">
+                <button class="btn" onclick="ui.toggleTheme()">◑</button>
+                <button id="auth-btn" class="btn btn-primary" onclick="auth.handleAuthClick()">Admin Login</button>
+                <div class="mobile-toggle" onclick="ui.toggleMobileMenu()">☰</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        
+        <!-- HOME PAGE -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <h1>National Crime Research System</h1>
+                <p>Empowering Sri Lanka with data-driven insights for safety, policy, and justice. A secure platform for educational and statistical research.</p>
+                <div style="gap: 15px; display: inline-flex;">
+                    <button class="btn btn-primary" onclick="router.navigate('explorer')">Explore Data</button>
+                    <button class="btn" onclick="router.navigate('reports')">View Reports</button>
+                </div>
+            </div>
+
+            <h2>System Overview</h2>
+            <div class="grid grid-4">
+                <div class="glass-panel stat-card">
+                    <div class="stat-number" id="stat-total">0</div>
+                    <div class="stat-label">Total Records</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-number" id="stat-categories">12</div>
+                    <div class="stat-label">Crime Categories</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-number" id="stat-districts">25</div>
+                    <div class="stat-label">Districts Covered</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">System Monitoring</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 50px;">
+                <h2>Recent Insights</h2>
+                <div class="glass-panel">
+                    <p>Recent analysis indicates a 15% reduction in property crimes in the Western Province following increased community policing initiatives, while cybercrime reports have seen a marginal uptick in the Colombo District.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATA EXPLORER -->
+        <section id="explorer" class="section">
+            <h2>Crime Data Explorer</h2>
+            <div class="glass-panel">
+                <div class="filters">
+                    <select id="filter-province" onchange="app.filterData()">
+                        <option value="">All Provinces</option>
+                        <option value="Western">Western</option>
+                        <option value="Central">Central</option>
+                        <option value="Southern">Southern</option>
+                        <option value="Northern">Northern</option>
+                        <option value="Eastern">Eastern</option>
+                        <option value="North Western">North Western</option>
+                        <option value="North Central">North Central</option>
+                        <option value="Uva">Uva</option>
+                        <option value="Sabaragamuwa">Sabaragamuwa</option>
+                    </select>
+                    <select id="filter-crime" onchange="app.filterData()">
+                        <option value="">All Crime Types</option>
+                        <option value="Theft">Theft</option>
+                        <option value="Robbery">Robbery</option>
+                        <option value="Cybercrime">Cybercrime</option>
+                        <option value="Fraud">Fraud</option>
+                        <option value="Assault">Assault</option>
+                        <option value="Drug Offences">Drug Offences</option>
+                    </select>
+                    <input type="number" id="filter-year" placeholder="Year (e.g., 2023)" onchange="app.filterData()">
+                    <button class="btn btn-primary" onclick="app.resetFilters()">Reset</button>
+                </div>
+
+                <div class="data-table-wrapper">
+                    <table id="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>District</th>
+                                <th>Province</th>
+                                <th>Crime Type</th>
+                                <th>Year</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATISTICS DASHBOARD -->
+        <section id="statistics" class="section">
+            <h2>Analytics & Trends</h2>
+            <div class="grid grid-2">
+                <div class="glass-panel">
+                    <h3>Annual Crime Trends (5 Years)</h3>
+                    <div class="chart-container">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-panel">
+                    <h3>Crime by Province</h3>
+                    <div class="chart-container">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-panel">
+                    <h3>Category Breakdown</h3>
+                    <div class="chart-container">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-panel">
+                    <h3>Regional Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESEARCH HUB -->
+        <section id="research" class="section">
+            <h2>Research Hub</h2>
+            <p style="margin-bottom: 20px;">Curated academic resources and categorized research materials.</p>
+            <div class="grid grid-3">
+                <div class="glass-panel">
+                    <h3>Criminology</h3>
+                    <p>Theories and behavioral analysis of criminal activity in Sri Lanka.</p>
+                    <button class="btn" style="margin-top: 15px;">Access Papers</button>
+                </div>
+                <div class="glass-panel">
+                    <h3>Cybercrime</h3>
+                    <p>Digital forensics, online fraud patterns, and cybersecurity laws.</p>
+                    <button class="btn" style="margin-top: 15px;">Access Papers</button>
+                </div>
+                <div class="glass-panel">
+                    <h3>Drug Offences</h3>
+                    <p>Trafficking routes, substance abuse statistics, and enforcement data.</p>
+                    <button class="btn" style="margin-top: 15px;">Access Papers</button>
+                </div>
+                <div class="glass-panel">
+                    <h3>Financial Crime</h3>
+                    <p>Money laundering, corruption cases, and white-collar crime analysis.</p>
+                    <button class="btn" style="margin-top: 15px;">Access Papers</button>
+                </div>
+                <div class="glass-panel">
+                    <h3>Victimology</h3>
+                    <p>Support systems, victim demographics, and rehabilitation services.</p>
+                    <button class="btn" style="margin-top: 15px;">Access Papers</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS SECTION -->
+        <section id="reports" class="section">
+            <h2>Published Reports</h2>
+            <div class="grid grid-2">
+                <div class="glass-panel flex flex-between">
+                    <div>
+                        <h3>2023 Annual Crime Review</h3>
+                        <p class="text-muted">Published: Jan 2024</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="ui.toast('Downloading Report PDF...')">Download</button>
+                </div>
+                <div class="glass-panel flex flex-between">
+                    <div>
+                        <h3>Cybercrime Analysis 2020-2023</h3>
+                        <p class="text-muted">Published: Nov 2023</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="ui.toast('Downloading Report PDF...')">Download</button>
+                </div>
+                <div class="glass-panel flex flex-between">
+                    <div>
+                        <h3>Provincial Comparison Report</h3>
+                        <p class="text-muted">Published: Oct 2023</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="ui.toast('Downloading Report PDF...')">Download</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD (Protected) -->
+        <section id="admin" class="section">
+            <div class="admin-layout">
+                <!-- Sidebar -->
+                <div class="sidebar glass-panel">
+                    <h3 style="padding: 0 15px; margin-bottom: 20px;">Admin Panel</h3>
+                    <button class="sidebar-btn active" onclick="admin.switchTab('data-mgmt')">Data Management</button>
+                    <button class="sidebar-btn" onclick="admin.switchTab('reports-mgmt')">Reports</button>
+                    <button class="sidebar-btn" onclick="admin.switchTab('security')">Security Center</button>
+                    <button class="sidebar-btn" onclick="admin.switchTab('system')">System Settings</button>
+                    <div style="margin-top: auto; padding: 15px;">
+                        <button class="btn btn-danger" style="width: 100%;" onclick="auth.logout()">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="admin-content">
+                    
+                    <!-- Data Management -->
+                    <div id="data-mgmt" class="admin-panel active glass-panel">
+                        <div class="flex flex-between" style="margin-bottom: 20px;">
+                            <h3>Manage Crime Records</h3>
+                            <button class="btn btn-primary" onclick="admin.openAddModal()">+ Add Record</button>
+                        </div>
+                        <div class="data-table-wrapper">
+                            <table id="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>District</th>
+                                        <th>Type</th>
+                                        <th>Year</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- Injected JS --></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Security Center -->
+                    <div id="security" class="admin-panel glass-panel">
+                        <h3>Security Center</h3>
+                        <div class="grid grid-2">
+                            <div>
+                                <h4>Credential Management</h4>
+                                <div class="form-group" style="margin-top: 15px;">
+                                    <label>New Username</label>
+                                    <input type="text" id="new-username" placeholder="Enter new username">
+                                </div>
+                                <div class="form-group">
+                                    <label>Current Password (Required)</label>
+                                    <input type="password" id="sec-curr-pass" placeholder="Verify current password">
+                                </div>
+                                <button class="btn btn-primary" onclick="admin.updateCredentials()">Update Credentials</button>
+                            </div>
+                            <div>
+                                <h4>2FA Status</h4>
+                                <div class="glass-panel" style="background: rgba(0, 212, 255, 0.1); margin-top: 15px; text-align: center;">
+                                    <p style="color: var(--accent-success); font-weight: bold;">● Enabled</p>
+                                    <p style="font-size: 0.8rem; margin: 10px 0;">Authenticator App Active</p>
+                                    <button class="btn btn-danger" style="font-size: 0.8rem;">Disable 2FA</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 style="margin-top: 30px;">Activity Logs</h4>
+                        <div id="activity-logs" style="max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px;">
+                            <!-- Logs injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Placeholder for other tabs -->
+                    <div id="reports-mgmt" class="admin-panel glass-panel">
+                        <h3>Report Management</h3>
+                        <p>Upload and publish official research reports here.</p>
+                        <div style="margin-top: 20px; border: 2px dashed var(--border-color); padding: 40px; text-align: center; border-radius: 8px;">
+                            <p>Drag & Drop PDF files here or Click to Upload</p>
+                            <button class="btn btn-primary" style="margin-top: 10px;">Select File</button>
+                        </div>
+                    </div>
+                    
+                    <div id="system" class="admin-panel glass-panel">
+                        <h3>System Settings</h3>
+                        <p>Database Backup & Restore</p>
+                        <div class="flex" style="gap: 10px; margin-top: 15px;">
+                            <button class="btn btn-primary">Backup Now</button>
+                            <button class="btn btn-danger">Restore</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 National Crime Research System (NCRS) - Sri Lanka. All Rights Reserved.</p>
+            <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.6;">Restricted Access System. Unauthorized attempts are logged.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: LOGIN -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="text-align: center; border: none;">System Access</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">Administrator Login Only</p>
+            <form onsubmit="auth.login(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Authenticate</button>
+                <button type="button" class="btn" style="width: 100%; margin-top: 10px;" onclick="ui.closeModals()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD DATA -->
+    <div id="add-modal" class="modal-overlay">
+        <div class="modal">
+            <h2>Add Crime Record</h2>
+            <form onsubmit="admin.addRecord(event)">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>District</label>
+                        <select id="add-district" required>
+                            <option value="Colombo">Colombo</option>
+                            <option value="Gampaha">Gampaha</option>
+                            <option value="Kandy">Kandy</option>
+                            <option value="Galle">Galle</option>
+                            <option value="Jaffna">Jaffna</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Province (Auto)</label>
+                        <input type="text" id="add-province" readonly style="opacity: 0.7;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Crime Type</label>
+                    <select id="add-type" required>
+                        <option value="Theft">Theft</option>
+                        <option value="Robbery">Robbery</option>
+                        <option value="Fraud">Fraud</option>
+                        <option value="Cybercrime">Cybercrime</option>
+                        <option value="Drug Offences">Drug Offences</option>
+                        <option value="Assault">Assault</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Year</label>
+                    <input type="number" id="add-year" value="2023" required>
+                </div>
+                <div class="form-group">
+                    <label>Count</label>
+                    <input type="number" id="add-count" placeholder="e.g. 45" required>
+                </div>
+                <div class="flex" style="gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Record</button>
+                    <button type="button" class="btn btn-danger" style="flex: 1;" onclick="ui.closeModals()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        /* --- 1. STATE & DATA MOCK --- */
+        const state = {
+            currentUser: null, // 'admin' or null
+            token: null,
+            theme: 'dark',
+            data: [
+                { id: 1, district: 'Colombo', province: 'Western', type: 'Theft', year: 2023, count: 1250 },
+                { id: 2, district: 'Gampaha', province: 'Western', type: 'Cybercrime', year: 2023, count: 340 },
+                { id: 3, district: 'Kandy', province: 'Central', type: 'Robbery', year: 2023, count: 210 },
+                { id: 4, district: 'Jaffna', province: 'Northern', type: 'Fraud', year: 2022, count: 150 },
+                { id: 5, district: 'Galle', province: 'Southern', type: 'Drug Offences', year: 2023, count: 420 },
+                { id: 6, district: 'Kurunegala', province: 'North Western', type: 'Assault', year: 2021, count: 300 },
+                { id: 7, district: 'Colombo', province: 'Western', type: 'Fraud', year: 2022, count: 500 },
+                { id: 8, district: 'Matale', province: 'Central', type: 'Theft', year: 2023, count: 120 },
+                { id: 9, district: 'Trincomalee', province: 'Eastern', type: 'Drug Offences', year: 2023, count: 280 },
+                { id: 10, district: 'Ratnapura', province: 'Sabaragamuwa', type: 'Robbery', year: 2020, count: 190 }
+            ],
+            logs: [
+                { time: '2023-10-27 10:45:00', action: 'User Admin logged in', ip: '192.168.1.5' },
+                { time: '2023-10-26 14:20:00', action: 'Database Backup initiated', ip: '192.168.1.5' },
+                { time: '2023-10-26 09:15:00', action: 'Failed login attempt', ip: '203.115.0.X' }
+            ]
+        };
+
+        /* --- 2. ROUTER --- */
+        const router = {
+            navigate: (pageId) => {
+                document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+                
+                const target = document.getElementById(pageId);
+                if (target) target.classList.add('active');
+                
+                // Find nav link
+                const links = document.querySelectorAll('.nav-links a');
+                links.forEach(l => {
+                    if(l.getAttribute('onclick').includes(pageId)) l.classList.add('active');
+                });
+
+                window.scrollTo(0,0);
+                
+                // Render charts if statistics
+                if(pageId === 'statistics') setTimeout(charts.renderAll, 100);
+            }
+        };
+
+        /* --- 3. UI HELPERS --- */
+        const ui = {
+            toggleTheme: () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                document.body.setAttribute('data-theme', state.theme);
+                charts.renderAll(); // Re-render charts for color update
+            },
+            toggleMobileMenu: () => {
+                const nav = document.getElementById('main-nav');
+                nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+                if(nav.style.display === 'flex') {
+                    nav.style.flexDirection = 'column';
+                    nav.style.position = 'absolute';
+                    nav.style.top = '60px';
+                    nav.style.left = '0';
+                    nav.style.width = '100%';
+                    nav.style.background = 'var(--bg-body)';
+                    nav.style.padding = '20px';
+                    nav.style.borderBottom = '1px solid var(--border-color)';
+                }
+            },
+            toast: (msg) => {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                el.className = 'toast';
+                el.innerHTML = `<span>${msg}</span>`;
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 3000);
+            },
+            closeModals: () => {
+                document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('open'));
+            }
+        };
+
+        /* --- 4. AUTHENTICATION (SIMULATED) --- */
+        const auth = {
+            handleAuthClick: () => {
+                if (state.currentUser) {
+                    router.navigate('admin');
+                } else {
+                    document.getElementById('login-modal').classList.add('open');
+                }
+            },
+            login: (e) => {
+                e.preventDefault();
+                const user = document.getElementById('login-user').value;
+                const pass = document.getElementById('login-pass').value;
+
+                // Simulating Backend Verification
+                if (user === 'admin' && pass === 'password123') {
+                    state.currentUser = 'admin';
+                    state.token = 'fake-jwt-token-xyz';
+                    
+                    // Log activity
+                    admin.logActivity('User Admin logged in successfully');
+                    
+                    ui.closeModals();
+                    ui.toast('Authentication Successful');
+                    document.getElementById('auth-btn').textContent = 'Dashboard';
+                    document.getElementById('auth-btn').classList.remove('btn-primary');
+                    router.navigate('admin');
+                } else {
+                    ui.toast('Invalid Credentials');
+                    admin.logActivity('Failed login attempt');
+                }
+            },
+            logout: () => {
+                state.currentUser = null;
+                state.token = null;
+                document.getElementById('auth-btn').textContent = 'Admin Login';
+                document.getElementById('auth-btn').classList.add('btn-primary');
+                ui.toast('Logged Out');
+                router.navigate('home');
+            }
+        };
+
+        /* --- 5. ADMIN LOGIC --- */
+        const admin = {
+            logActivity: (action) => {
+                const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                state.logs.unshift({ time: now, action: action, ip: '127.0.0.1' });
+                admin.renderLogs();
+            },
+            renderLogs: () => {
+                const container = document.getElementById('activity-logs');
+                container.innerHTML = state.logs.map(log => `
+                    <div class="log-item">
+                        <span>[${log.time}] ${log.action}</span>
+                        <span class="log-time">${log.ip}</span>
+                    </div>
+                `).join('');
+            },
+            switchTab: (tabId) => {
+                document.querySelectorAll('.admin-panel').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.sidebar-btn').forEach(el => el.classList.remove('active'));
+                
+                document.getElementById(tabId).classList.add('active');
+                event.target.classList.add('active'); // Note: this relies on event bubbling
+            },
+            openAddModal: () => {
+                document.getElementById('add-modal').classList.add('open');
+                // Auto-fill province helper
+                document.getElementById('add-district').onchange = (e) => {
+                    const map = { 'Colombo': 'Western', 'Gampaha': 'Western', 'Kandy': 'Central', 'Galle': 'Southern', 'Jaffna': 'Northern' };
+                    document.getElementById('add-province').value = map[e.target.value] || '';
+                };
+            },
+            addRecord: (e) => {
+                e.preventDefault();
+                if(!state.currentUser) return alert("Unauthorized");
+
+                const newRecord = {
+                    id: state.data.length + 1,
+                    district: document.getElementById('add-district').value,
+                    province: document.getElementById('add-province').value,
+                    type: document.getElementById('add-type').value,
+                    year: parseInt(document.getElementById('add-year').value),
+                    count: parseInt(document.getElementById('add-count').value)
+                };
+
+                state.data.push(newRecord);
+                admin.logActivity(`Added Record ID: ${newRecord.id}`);
+                ui.closeModals();
+                app.renderTables();
+                ui.toast('Record Added Successfully');
+                e.target.reset();
+            },
+            deleteRecord: (id) => {
+                if(confirm('Are you sure you want to delete this record? This action is irreversible.')) {
+                    state.data = state.data.filter(r => r.id !== id);
+                    admin.logActivity(`Deleted Record ID: ${id}`);
+                    app.renderTables();
+                    ui.toast('Record Deleted');
+                }
+            },
+            updateCredentials: () => {
+                const currPass = document.getElementById('sec-curr-pass').value;
+                const newUser = document.getElementById('new-username').value;
+                
+                if(currPass !== 'password123') {
+                    ui.toast('Current Password Incorrect');
+                    return;
+                }
+                if(newUser) {
+                    ui.toast(`Username updated to: ${newUser} (Simulation)`);
+                    admin.logActivity('Admin credentials updated');
+                    document.getElementById('new-username').value = '';
+                    document.getElementById('sec-curr-pass').value = '';
+                }
+            }
+        };
+
+        /* --- 6. APP LOGIC (SEARCH/FILTER) --- */
+        const app = {
+            init: () => {
+                app.renderTables();
+                document.getElementById('stat-total').innerText = state.data.reduce((acc, cur) => acc + cur.count, 0);
+                admin.renderLogs();
+            },
+            renderTables: () => {
+                const tbody = document.querySelector('#data-table tbody');
+                const adminTbody = document.querySelector('#admin-table tbody');
+                
+                const rows = state.data.map(row => `
+                    <tr>
+                        <td>#${row.id}</td>
+                        <td>${row.district}</td>
+                        <td>${row.province}</td>
+                        <td>${row.type}</td>
+                        <td>${row.year}</td>
+                        <td>${row.count}</td>
+                    </tr>
+                `).join('');
+
+                tbody.innerHTML = rows;
+
+                // Admin Table with Actions
+                const adminRows = state.data.map(row => `
+                    <tr>
+                        <td>#${row.id}</td>
+                        <td>${row.district}</td>
+                        <td>${row.type}</td>
+                        <td>${row.year}</td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="admin.deleteRecord(${row.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+                adminTbody.innerHTML = adminRows;
+            },
+            filterData: () => {
+                const prov = document.getElementById('filter-province').value;
+                const type = document.getElementById('filter-crime').value;
+                const year = document.getElementById('filter-year').value;
+
+                const filtered = state.data.filter(d => {
+                    return (prov ? d.province === prov : true) &&
+                           (type ? d.type === type : true) &&
+                           (year ? d.year == year : true);
+                });
+
+                const tbody = document.querySelector('#data-table tbody');
+                if(filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No records found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(row => `
+                    <tr>
+                        <td>#${row.id}</td>
+                        <td>${row.district}</td>
+                        <td>${row.province}</td>
+                        <td>${row.type}</td>
+                        <td>${row.year}</td>
+                        <td>${row.count}</td>
+                    </tr>
+                `).join('');
+            },
+            resetFilters: () => {
+                document.getElementById('filter-province').value = "";
+                document.getElementById('filter-crime').value = "";
+                document.getElementById('filter-year').value = "";
+                app.renderTables();
+            }
+        };
+
+        /* --- 7. CUSTOM CHART ENGINE (Canvas API) --- */
+        const charts = {
+            colors: {
+                primary: '#00d4ff',
+                secondary: '#3a7bd5',
+                text: '#e6f1ff'
+            },
+            renderAll: () => {
+                charts.drawLineChart('lineChart');
+                charts.drawBarChart('barChart');
+                charts.drawPieChart('pieChart');
+                charts.drawRadarChart('radarChart');
+            },
+            drawLineChart: (id) => {
+                const cvs = document.getElementById(id);
+                const ctx = cvs.getContext('2d');
+                // Resize
+                const parent = cvs.parentElement;
+                cvs.width = parent.clientWidth; cvs.height = parent.clientHeight;
+                
+                // Data Prep (Simulated Yearly Totals)
+                const years = [2019, 2020, 2021, 2022, 2023];
+                const counts = [1200, 900, 1400, 1600, 1800];
+                const max = Math.max(...counts);
+                
+                ctx.clearRect(0,0,cvs.width, cvs.height);
+                
+                // Draw Grid
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.beginPath();
+                ctx.moveTo(40, cvs.height - 30); ctx.lineTo(cvs.width, cvs.height - 30); // X axis
+                ctx.moveTo(40, 0); ctx.lineTo(40, cvs.height - 30); // Y axis
+                ctx.stroke();
+
+                // Draw Line
+                ctx.strokeStyle = charts.colors.primary;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                const stepX = (cvs.width - 50) / (years.length - 1);
+                
+                years.forEach((y, i) => {
+                    const x = 40 + (i * stepX);
+                    const yH = ((counts[i] / max) * (cvs.height - 60));
+                    const yCoord = (cvs.height - 30) - yH;
+                    if(i===0) ctx.moveTo(x, yCoord);
+                    else ctx.lineTo(x, yCoord);
+                    
+                    // Point
+                    ctx.fillStyle = charts.colors.secondary;
+                    ctx.fillRect(x - 3, yCoord - 3, 6, 6);
+                    
+                    // Label
+                    ctx.fillStyle = charts.colors.text;
+                    ctx.font = '10px Arial';
+                    ctx.fillText(y, x - 10, cvs.height - 10);
+                });
+                ctx.stroke();
+            },
+            drawBarChart: (id) => {
+                const cvs = document.getElementById(id);
+                const ctx = cvs.getContext('2d');
+                const parent = cvs.parentElement;
+                cvs.width = parent.clientWidth; cvs.height = parent.clientHeight;
+                
+                const provinces = ['Western', 'Central', 'Southern', 'Northern'];
+                const data = [2500, 1200, 900, 600];
+                const max = Math.max(...data);
+                
+                const barW = (cvs.width - 60) / provinces.length - 20;
+                
+                provinces.forEach((p, i) => {
+                    const h = (data[i] / max) * (cvs.height - 50);
+                    const x = 50 + i * (barW + 20);
+                    const y = cvs.height - 30 - h;
+                    
+                    ctx.fillStyle = i % 2 === 0 ? charts.colors.primary : charts.colors.secondary;
+                    ctx.fillRect(x, y, barW, h);
+                    
+                    ctx.fillStyle = charts.colors.text;
+                    ctx.font = '11px Arial';
+                    ctx.fillText(p, x, cvs.height - 10);
+                });
+            },
+            drawPieChart: (id) => {
+                const cvs = document.getElementById(id);
+                const ctx = cvs.getContext('2d');
+                const parent = cvs.parentElement;
+                cvs.width = parent.clientWidth; cvs.height = parent.clientHeight;
+                
+                const data = [30, 20, 15, 35]; // Theft, Robbery, Fraud, Others
+                const colors = ['#00d4ff', '#3a7bd5', '#ff4d4d', '#8892b0'];
+                let total = data.reduce((a,b) => a+b, 0);
+                
+                let startAngle = 0;
+                const cx = cvs.width / 2;
+                const cy = cvs.height / 2;
+                const radius = Math.min(cx, cy) - 20;
+                
+                data.forEach((val, i) => {
+                    const sliceAngle = (val / total) * 2 * Math.PI;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+                    ctx.closePath();
+                    ctx.fillStyle = colors[i];
+                    ctx.fill();
+                    startAngle += sliceAngle;
+                });
+                
+                // Inner circle for donut
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius * 0.6, 0, 2 * Math.PI);
+                ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg-card');
+                ctx.fill();
+            },
+            drawRadarChart: (id) => {
+                // Simplified Radar/Spider
+                const cvs = document.getElementById(id);
+                const ctx = cvs.getContext('2d');
+                const parent = cvs.parentElement;
+                cvs.width = parent.clientWidth; cvs.height = parent.clientHeight;
+                
+                const cx = cvs.width / 2;
+                const cy = cvs.height / 2;
+                const radius = Math.min(cx, cy) - 30;
+                
+                // Draw Webs
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                for(let r=1; r<=4; r++) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, (radius/4)*r, 0, 2*Math.PI);
+                    ctx.stroke();
+                }
+                
+                // Draw Data Shape
+                ctx.beginPath();
+                const points = 5;
+                for(let i=0; i<points; i++) {
+                    const angle = (Math.PI * 2 * i) / points - Math.PI/2;
+                    const dist = radius * (0.5 + Math.random() * 0.5); // Random simulated data
+                    const x = cx + Math.cos(angle) * dist;
+                    const y = cy + Math.sin(angle) * dist;
+                    if(i===0) ctx.moveTo(x,y);
+                    else ctx.lineTo(x,y);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = charts.colors.primary;
+                ctx.fillStyle = 'rgba(0, 212, 255, 0.2)';
+                ctx.fill();
+                ctx.stroke();
+            }
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', app.init);
+        window.addEventListener('resize', charts.renderAll);
+
+    </script>
+</body>
+</html>
